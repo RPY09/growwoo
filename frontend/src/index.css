@@ -254,10 +254,20 @@ a:hover {
 .form-label {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 0.25rem;
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-medium);
   color: var(--color-text-main);
+}
+
+.form-label .inline-check,
+.form-label .btn-remove {
+  margin-left: auto;
+}
+
+.required-star {
+  color: var(--color-danger);
+  font-weight: var(--font-weight-bold);
 }
 
 .input-container {
