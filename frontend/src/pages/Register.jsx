@@ -259,14 +259,44 @@ export default function Register({ onNavigateToLogin }) {
   }
 
   // Final submission from Step 7 (Preview)
-  const handleFinalSubmit = (e) => {
-    e.preventDefault()
-    setIsSubmitting(true)
-    setTimeout(() => {
-      setIsSubmitting(false)
-      setCurrentStep(8) // Success screen
-    }, 1000)
+  
+const handleFinalSubmit = async (e) => {
+  e.preventDefault()
+  setError('')
+  setIsSubmitting(true)
+
+  try {
+    const response = await fetch(
+      'http://localhost:8080/api/v1/auth/register',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          fullName: basicInfo.fullName.trim(),
+          email: basicInfo.email.trim(),
+          password: basicInfo.password
+        })
+      }
+    )
+
+    if (!response.ok) {
+      const message = await response.text()
+      throw new Error(
+        message || 'Registration failed. Please try again.'
+      )
+    }
+
+    setCurrentStep(8)
+  } catch (err) {
+    setError(err.message || 'Unable to connect to the server.')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  } finally {
+    setIsSubmitting(false)
   }
+}
+
 
   // Stepper indicator definitions
   const stepsList = [

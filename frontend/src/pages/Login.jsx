@@ -23,24 +23,55 @@ export default function Login({ onNavigateToRegister }) {
   const [isForgotPassword, setIsForgotPassword] = useState(false)
   const [resetEmail, setResetEmail] = useState('')
 
-  const handleSubmit = (e) => {
-    e.preventDefault()
-    setError('')
-    setSuccessMsg('')
+  
+const handleSubmit = async (e) => {
+  e.preventDefault()
+  setError('')
+  setSuccessMsg('')
 
-    if (!email.trim() || !password.trim()) {
-      setError('Please enter both your email address and password.')
-      return
+  if (!email.trim() || !password.trim()) {
+    setError('Please enter both your email address and password.')
+    return
+  }
+
+  setIsLoading(true)
+
+  try {
+    const response = await fetch(
+      'http://localhost:8080/api/v1/auth/login',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          email: email.trim(),
+          password
+        })
+      }
+    )
+
+    if (!response.ok) {
+      throw new Error('Login failed. Please check your credentials.')
     }
 
-    setIsLoading(true)
+    const data = await response.json()
+    const token = data.token || data.accessToken
 
-    // Simulated login flow (will connect to Spring Boot /api/auth/login)
-    setTimeout(() => {
-      setIsLoading(false)
-      setSuccessMsg('Welcome back! You have successfully signed in.')
-    }, 700)
+    if (!token) {
+      throw new Error('No authentication token received.')
+    }
+
+    sessionStorage.setItem('growwoo_token', token)
+    setSuccessMsg('Welcome back! You have successfully signed in.')
+
+  } catch (err) {
+    setError(err.message || 'Unable to connect to the server.')
+  } finally {
+    setIsLoading(false)
   }
+}
+
 
   const handleForgotPasswordSubmit = (e) => {
     e.preventDefault()
