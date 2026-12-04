@@ -1,7 +1,7 @@
-
 package com.growwoo.entity;
 
 import jakarta.persistence.*;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "educations")
@@ -15,12 +15,27 @@ public class Education {
     @JoinColumn(name = "candidate_profile_id", nullable = false)
     private CandidateProfile candidateProfile;
 
+    // Education Details
     private String degree;
     private String specialization;
     private String institution;
-    private Integer graduationYear;
+    private String university;
+    private String currentStatus;
+
+    // Education Duration
+    private LocalDate startDate;
+    private LocalDate completionDate;
+
+    // Academic Performance
     private String grade;
     private String gradeType;
+
+    // Institution Address
+    @Column(columnDefinition = "TEXT")
+    private String institutionAddress;
+
+    // Existing Fields
+    private Integer graduationYear;
 
     @Column(columnDefinition = "TEXT")
     private String additionalAcademicHistory;
@@ -36,7 +51,8 @@ public class Education {
         return candidateProfile;
     }
 
-    public void setCandidateProfile(CandidateProfile candidateProfile) {
+    public void setCandidateProfile(
+            CandidateProfile candidateProfile) {
         this.candidateProfile = candidateProfile;
     }
 
@@ -64,12 +80,36 @@ public class Education {
         this.institution = institution;
     }
 
-    public Integer getGraduationYear() {
-        return graduationYear;
+    public String getUniversity() {
+        return university;
     }
 
-    public void setGraduationYear(Integer graduationYear) {
-        this.graduationYear = graduationYear;
+    public void setUniversity(String university) {
+        this.university = university;
+    }
+
+    public String getCurrentStatus() {
+        return currentStatus;
+    }
+
+    public void setCurrentStatus(String currentStatus) {
+        this.currentStatus = currentStatus;
+    }
+
+    public LocalDate getStartDate() {
+        return startDate;
+    }
+
+    public void setStartDate(LocalDate startDate) {
+        this.startDate = startDate;
+    }
+
+    public LocalDate getCompletionDate() {
+        return completionDate;
+    }
+
+    public void setCompletionDate(LocalDate completionDate) {
+        this.completionDate = completionDate;
     }
 
     public String getGrade() {
@@ -88,12 +128,30 @@ public class Education {
         this.gradeType = gradeType;
     }
 
+    public String getInstitutionAddress() {
+        return institutionAddress;
+    }
+
+    public void setInstitutionAddress(
+            String institutionAddress) {
+        this.institutionAddress = institutionAddress;
+    }
+
+    public Integer getGraduationYear() {
+        return graduationYear;
+    }
+
+    public void setGraduationYear(Integer graduationYear) {
+        this.graduationYear = graduationYear;
+    }
+
     public String getAdditionalAcademicHistory() {
         return additionalAcademicHistory;
     }
 
     public void setAdditionalAcademicHistory(
             String additionalAcademicHistory) {
-        this.additionalAcademicHistory = additionalAcademicHistory;
+        this.additionalAcademicHistory =
+                additionalAcademicHistory;
     }
 }

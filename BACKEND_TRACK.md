@@ -4,7 +4,7 @@
 **Responsibility:** Backend Development  
 **Current Branch:** `feature/backend-setup`  
 **Integration Branch:** `dev`  
-**Last Updated:** 2026-11-20
+**Last Updated:** 2026-12-04
 
 ---
 
@@ -37,11 +37,11 @@ The platform aims to provide:
 | Component | Technology |
 |---|---|
 | Programming Language | Java 17 |
-| Backend Framework | Spring Boot 3.x (planned) |
+| Backend Framework | Spring Boot 4.1.3 |
 | Build Tool | Maven |
 | Database | PostgreSQL 17 |
 | ORM | Spring Data JPA / Hibernate |
-| Authentication | Spring Security + JWT (planned) |
+| Authentication | Spring Security + JWT (JJWT 0.12.6) |
 | API Development | REST APIs |
 | API Testing | Postman |
 | Frontend | React.js + Vite |
@@ -70,7 +70,7 @@ The platform aims to provide:
 | Frontend Directory | `frontend/` |
 | Frontend Port | `5173` |
 | Framework | React + Vite |
-| Backend Proxy | `http://localhost:8080` |
+| Backend Proxy | `http://localhost:8080` (proxy verification pending) |
 
 ### PostgreSQL Configuration
 
@@ -83,7 +83,7 @@ The platform aims to provide:
 | Database Name | `growwoo_db` |
 | Administrator Username | `postgres` |
 | Database Management Tool | pgAdmin 4 |
-| Connection Status | Database created; Spring Boot integration pending |
+| Connection Status | Connected; persistence verified |
 
 **JDBC Connection URL:**
 
@@ -140,7 +140,7 @@ git add backend/ BACKEND_TRACK.md
 **Commit changes:**
 
 ```bash
-git commit -m "feat: initialize Spring Boot backend"
+git commit -m "feat: complete candidate registration backend"
 ```
 
 **Push backend branch:**
@@ -149,7 +149,7 @@ git commit -m "feat: initialize Spring Boot backend"
 git push -u origin feature/backend-setup
 ```
 
-**Important:** Commit messages should describe the changes actually completed. The example above is intended for the Spring Boot initialization milestone.
+**Important:** Commit messages should describe the changes actually completed. The example above is intended for the candidate registration backend milestone.
 
 ---
 
@@ -181,39 +181,39 @@ git push -u origin feature/backend-setup
 - [x] Create database `growwoo_db`
 - [x] Verify database in pgAdmin
 - [ ] Create a dedicated application database user
-- [ ] Configure database connection in Spring Boot
-- [ ] Test database connectivity from Spring Boot
+- [x] Configure database connection in Spring Boot
+- [x] Test database connectivity from Spring Boot
 
-**Status:** Database created; backend connection pending
+**Status:** Connected and tested locally; dedicated application user pending
 
 ### Phase 3 — Spring Boot Initialization
 
-- [ ] Open Spring Initializr
-- [ ] Select Maven project
-- [ ] Select Java 17
-- [ ] Select compatible Spring Boot 3.x version
-- [ ] Configure Group: `com.growwoo`
-- [ ] Configure Artifact: `backend`
-- [ ] Configure Package: `com.growwoo`
-- [ ] Add Spring Web dependency
-- [ ] Add Spring Data JPA dependency
-- [ ] Add PostgreSQL Driver dependency
-- [ ] Add Spring Boot DevTools dependency
-- [ ] Add Spring Security dependency
-- [ ] Add Validation dependency
-- [ ] Generate Spring Boot project
-- [ ] Extract project into existing `backend/` directory
-- [ ] Verify `pom.xml`
-- [ ] Configure `application.properties`
-- [ ] Start Spring Boot server
-- [ ] Verify server runs on port `8080`
-- [ ] Test initial backend endpoint
+- [x] Open Spring Initializr
+- [x] Select Maven project
+- [x] Select Java 17
+- [x] Select compatible Spring Boot 4.1.3 version
+- [x] Configure Group: `com.growwoo`
+- [x] Configure Artifact: `backend`
+- [x] Configure Package: `com.growwoo`
+- [x] Add Spring Web dependency
+- [x] Add Spring Data JPA dependency
+- [x] Add PostgreSQL Driver dependency
+- [x] Add Spring Boot DevTools dependency
+- [x] Add Spring Security dependency
+- [x] Add Validation dependency
+- [x] Generate Spring Boot project
+- [x] Extract project into existing `backend/` directory
+- [x] Verify `pom.xml`
+- [x] Configure `application.properties`
+- [x] Start Spring Boot server
+- [x] Verify server runs on port `8080`
+- [x] Test backend REST endpoints
 
-**Status:** Not started
+**Status:** Completed (server and REST APIs tested)
 
 ### Phase 4 — Backend Package Structure
 
-Planned package organization:
+Backend package organization (exception package remains planned):
 
 ```text
 backend/
@@ -238,49 +238,49 @@ backend/
     └── test/
 ```
 
-**Status:** Planned
+**Status:** Core packages implemented; centralized exception handling pending
 
 ### Phase 5 — Authentication Module
 
-- [ ] Design user entity
-- [ ] Define user roles
-- [ ] Create user repository
-- [ ] Create registration DTO
-- [ ] Create login DTO
-- [ ] Implement password hashing
-- [ ] Configure Spring Security
-- [ ] Implement user registration API
-- [ ] Implement user login API
-- [ ] Implement JWT generation
-- [ ] Implement JWT validation
-- [ ] Implement protected endpoints
+- [x] Design user entity
+- [x] Define user roles
+- [x] Create user repository
+- [x] Create registration DTO
+- [x] Create login DTO
+- [x] Implement password hashing
+- [x] Configure Spring Security
+- [x] Implement user registration API
+- [x] Implement user login API
+- [x] Implement JWT generation
+- [x] Implement JWT validation
+- [x] Implement protected endpoints
 - [ ] Implement logout strategy
 - [ ] Plan password recovery functionality
-- [ ] Test authentication using Postman
+- [x] Test authentication using Postman
 - [ ] Integrate authentication with frontend
 
-**Status:** Not started
+**Status:** Registration, login and JWT protection tested; frontend integration and account recovery pending
 
 ### Phase 6 — Candidate Profile Management
 
-The frontend includes a six-step candidate registration process.
+The original six-step registration design was expanded to nine sections in the finalized frontend (UniqueRole branding).
 
-Backend development will support:
+- [x] **Basic Personal Information** — User and CandidateProfile; names, email, password, phone, country, DOB, gender and profile links.
+- [x] **Current Address** — CandidateProfile; street, city, state, country, postal code and country code.
+- [x] **Education** — Multiple records; qualification, specialization, institution, university, status, dates, grade and address. Date and required-field validation.
+- [x] **Work & Internship Experience** — FULL_TIME, INTERNSHIP, BOTH, NONE selection; multiple records, ordered tasks, technologies, purpose, implementation, contribution and results.
+- [x] **Projects** — Yes/no selection; multiple projects, purpose, technologies, ordered features, contributions, integrations and at least one valid HTTP(S) link.
+- [x] **Skills** — Seven categories; structured skill name, proficiency, usage, recency and optional supporting experience. Duplicate rejection.
+- [x] **Work Authorization** — Visa status, work authorization boolean and optional expiry date; one record per profile. Self-reported, not legally verified.
+- [x] **Work Preferences** — Target roles, ordered locations, work modes, employment types, salary expectations and availability/custom date; one record per profile.
+- [x] **Certifications & Resume Upload** — Optional certifications with create/read/update/delete; optional single resume with upload, replacement, metadata, download and deletion.
 
-- [ ] Basic personal information
-- [ ] City, state, and country details
-- [ ] Education information
-- [ ] Fresher/experienced candidate selection
-- [ ] Work experience details
-- [ ] Project information
-- [ ] Technical skills
-- [ ] Job preferences
-- [ ] Complete candidate profile preview
-- [ ] Profile updates and editing
-- [ ] Database persistence
-- [ ] Input validation
+- [x] Database persistence and module-level input validation
+- [ ] Complete profile preview and final completion validation
+- [ ] Editing/deletion for remaining multi-record modules
+- [ ] Fresher/no-project success paths and cross-account tests
 
-**Status:** Not started
+**Status:** 9/9 planned registration backend sections implemented and locally tested for the agreed save/retrieve scope. Not full end-to-end or production readiness.
 
 ### Phase 7 — Job Search & Matching
 
@@ -328,7 +328,7 @@ Backend development will support:
 
 ### Phase 10 — Frontend & Backend Integration
 
-- [ ] Configure backend CORS
+- [x] Configure backend CORS
 - [ ] Verify Vite API proxy
 - [ ] Connect registration form to backend
 - [ ] Connect login form to backend
@@ -348,21 +348,36 @@ Backend development will support:
 
 All backend endpoints should use the `/api/v1/` prefix.
 
-### Planned Authentication APIs
+### Implemented Authentication APIs
 
 | Method | Endpoint | Purpose |
 |---|---|---|
-| POST | `/api/v1/auth/register` | Register a user |
-| POST | `/api/v1/auth/login` | Authenticate a user |
-| POST | `/api/v1/auth/forgot-password` | Request password recovery |
+| POST | `/api/v1/auth/register` | Register user (201; duplicate 409) |
+| POST | `/api/v1/auth/login` | Authenticate and issue JWT (200; invalid credentials 401) |
 
-### Planned Candidate APIs
+Password recovery (`/api/v1/auth/forgot-password`) remains planned. All candidate endpoints require Bearer JWT authentication.
 
-| Method | Endpoint | Purpose |
+### Implemented Candidate APIs
+
+All paths below are relative to `/api/v1/candidate`.
+
+| Method | Path | Purpose |
 |---|---|---|
-| GET | `/api/v1/candidates/me` | Get candidate profile |
-| PUT | `/api/v1/candidates/me` | Update candidate profile |
-| GET | `/api/v1/candidates/me/skills` | Retrieve candidate skills |
+| GET, PUT | `/profile` | Retrieve/update personal information and address |
+| GET, POST | `/education` | Retrieve/add education |
+| GET, PUT | `/experience/type` | Retrieve/set experience selection |
+| GET, POST | `/experience` | Retrieve/add experience |
+| GET, PUT | `/projects/selection` | Retrieve/set project selection |
+| GET, POST | `/projects` | Retrieve/add projects |
+| GET, POST | `/skills` | Retrieve/add structured skills |
+| GET, PUT | `/work-authorization` | Retrieve/upsert authorization |
+| GET, PUT | `/preferences` | Retrieve/upsert preferences |
+| GET, POST | `/certifications` | Retrieve/add certifications |
+| PUT, DELETE | `/certifications/{certificationId}` | Update/delete owned certification |
+| GET, POST, DELETE | `/resume` | Metadata/upload or replace/delete resume |
+| GET | `/resume/download` | Download actual file |
+
+Dates in JSON use ISO YYYY-MM-DD. Resume upload uses multipart/form-data with key `file`; download returns binary data. Other candidate requests use JSON where a body is needed. Earlier candidate API proposals are superseded by these implemented paths.
 
 ### Planned Job APIs
 
@@ -388,7 +403,7 @@ All backend endpoints should use the `/api/v1/` prefix.
 | GET | `/api/v1/applications` | Retrieve applications |
 | PATCH | `/api/v1/applications/{id}` | Update application status |
 
-**Note:** These endpoints are proposed contracts, not implemented APIs. Final request/response structures must be agreed upon with the frontend team.
+**Note:** Job, generated-resume and application APIs above remain proposed. Candidate and authentication APIs are implemented; exact payloads must be coordinated with the frontend team.
 
 ---
 
@@ -428,9 +443,9 @@ growwoo_db
 ### Integration Guidelines
 
 1. All backend endpoints should start with `/api/`.
-2. Use JSON for API requests and responses.
+2. Use JSON for ordinary API requests and responses; use multipart for resume uploads and binary responses for downloads.
 3. Configure CORS for the development frontend origin where necessary.
-4. Use the existing Vite proxy for frontend development.
+4. Verify the Vite proxy before integration; backend CORS permits localhost:5173.
 5. Validate user input on the backend.
 6. Return appropriate HTTP status codes.
 7. Never expose database credentials or authentication secrets.
@@ -450,8 +465,11 @@ growwoo_db
 | 2026-11-20 | Local environment | Installed PostgreSQL 17 and pgAdmin 4 | Completed |
 | 2026-11-20 | Local environment | Configured PostgreSQL on port 5433 | Completed |
 | 2026-11-20 | Local environment | Created `growwoo_db` database | Completed |
-| Pending | `feature/backend-setup` | Initialize Spring Boot backend | Not started |
-| Pending | `feature/backend-setup` | Connect Spring Boot to PostgreSQL | Not started |
+| By 2026-12-03 | `feature/backend-setup` | Initialized Spring Boot, connected PostgreSQL, implemented JWT authentication and candidate modules | Completed for local MVP scope |
+| 2026-12-03 to 2026-12-04 | `feature/backend-setup` | Aligned backend with finalized nine-section registration UI; implemented certifications and resume upload | Completed for planned scope |
+| 2026-12-04 | `feature/backend-setup` | Completed 12-stage resume testing and database/storage verification | Passed |
+| Pending | `feature/backend-setup` | Update trackers, review changes, commit and push | Pending |
+| Pending | `dev` | Review and merge backend; integrate frontend | Pending |
 
 ---
 
@@ -483,17 +501,34 @@ cd growwoo
 
 ---
 
+### Issue 3 — Missing JWT secret on startup
+
+Resolved by setting `JWT_SECRET` in the backend PowerShell session. Rotating the secret invalidates old tokens; obtain a new token through login. Set `DB_PASSWORD` as well. Never commit actual values.
+
+### Issue 4 — Validation errors returned 401
+
+Permitted internal ERROR dispatch in Spring Security so validation errors can return the intended status while candidate endpoints remain protected.
+
+### Issue 5 — Postman returned 401 after restart
+
+Fresh login and a new Bearer-authenticated request restored access. Exact underlying token failure was not independently diagnosed.
+
+### Issue 6 — Resume multipart key missing
+
+Set Body to form-data, key `file`, type File. Successful PDF upload confirmed after correction.
+
+---
+
 ## 10. Pending Tasks — Immediate Priorities
 
-1. Generate Spring Boot project using Spring Initializr.
-2. Place Spring Boot files inside the existing `backend/` directory.
-3. Verify Maven project structure.
-4. Configure PostgreSQL connection securely.
-5. Start Spring Boot on port `8080`.
-6. Create and test the first REST endpoint.
-7. Commit the completed backend setup to `feature/backend-setup`.
-8. Push the branch to GitHub.
-9. Create a pull request into `dev` after testing and review.
+1. Update `BACKEND_TRACK.md` and `PROJECT_TRACK.md`.
+2. Review Git diff and ensure no secrets, resume files or unrelated frontend changes are staged.
+3. Commit and push `feature/backend-setup`; review and merge into `dev`.
+4. Coordinate frontend API payloads, dropdown values, date conversion and password minimum (backend 8 characters; UI previously showed 6).
+5. Integrate registration and login, all nine sections and profile preview; test complete registration.
+6. Add missing edit/delete operations and final completion validation; test fresher/no-project paths and account isolation.
+7. Harden security and deployment: dedicated DB user, migrations instead of ddl-auto=update, sanitized errors, dependency review, malware scanning and storage recovery/concurrency tests.
+8. Develop dashboard, job matching, AI resume generation, application tracking and admin portal.
 
 ---
 
@@ -513,15 +548,90 @@ cd growwoo
 
 ## 12. Current Development Status
 
-**Completed:** Repository setup, backend feature branch creation, tracking file creation, PostgreSQL installation, and `growwoo_db` database creation.
+**Completed:** Repository and database setup, Spring Boot, JWT authentication, all nine planned candidate registration backend sections and 12 planned resume testing stages.
 
-**In Progress:** Preparing Spring Boot project initialization.
+**In Progress:** Documentation and preparation for Git review and integration.
 
-**Next Milestone:** Generate and run the Spring Boot backend, then establish a working PostgreSQL connection.
+**Next Milestone:** Commit and merge backend changes, then connect the finalized registration UI to the backend.
 
-**Current Branch:** `feature/backend-setup`
+**Current Branch:** `feature/backend-setup` (last reported; verify with git branch).
 
 **Merge Target:** `dev`
+
+**Scope:** Local MVP backend, not production-ready. Frontend integration, end-to-end tests and remaining security/CRUD work are pending.
+
+---
+
+## 13. Database and Backend Implementation Inventory
+
+| Entity | Table |
+|---|---|
+| User | `users` |
+| CandidateProfile | `candidate_profiles` |
+| Education | `educations` |
+| Experience | `experiences` |
+| Project | `projects` |
+| Skill | `skills` |
+| JobPreference | `job_preferences` |
+| WorkAuthorization | `work_authorizations` |
+| Certification | `certifications` |
+| CandidateResume | `candidate_resumes` |
+
+Ordered collection tables: `experience_tasks`, `project_features`, `preferred_locations`, `preferred_work_modes`, `preferred_employment_types`.
+
+Security: BCrypt password hashing, stateless JWT filter, public authentication routes, protected candidate routes, CORS for localhost:5173, internal ERROR dispatcher permitted. Candidate data is resolved from authenticated email; cross-account isolation still needs explicit testing.
+
+Resume storage: Apache Tika format detection, PDF/DOC/DOCX allowed, 5 MB limit, one metadata record per candidate, UUID storage key, actual files under `%USERPROFILE%\growwoo-storage\resumes` in the local environment. No public file path returned. Format detection is not malware scanning.
+
+## 14. Local Testing Report
+
+| Module | Tests completed |
+|---|---|
+| Authentication/profile | Register/login, authenticated profile save/retrieve, unauthorized rejection |
+| Education | Save/retrieve, required fields, date validation, database records |
+| Experience | BOTH selection, full-time/internship/current employment, retrieval, invalid input, ordered tasks |
+| Projects | Selection, multiple projects, links/features/technology validation, conflict rejection, ordered features |
+| Skills | Structured batch save/retrieve, duplicate and invalid category/required field rejection |
+| Work authorization | Save/retrieve/update, optional date clearing, invalid input, single record |
+| Preferences | Save/retrieve/update, custom date, optional clearing, invalid options, single record |
+| Certifications | Empty list, create multiple, retrieve, update, delete, validation and authorization |
+
+### Resume upload — 12/12 planned stages passed
+
+- [x] JWT login
+- [x] Retrieve before upload (404)
+- [x] PDF upload (200)
+- [x] Metadata retrieval
+- [x] Download and open PDF
+- [x] DOCX replacement (same ID)
+- [x] DOC replacement (same ID)
+- [x] Reject image and renamed fake PDF (415)
+- [x] Reject empty (400) and oversized (413) files
+- [x] Reject unauthenticated metadata/download/delete (401)
+- [x] Verify database and physical storage; old files removed
+- [x] Delete resume; verify 404, zero database rows and empty storage folder
+
+Observed screenshots confirmed PDF (27,378 bytes), DOCX (36,951 bytes), DOC (86,016 bytes), all with ID 1; PostgreSQL showed one latest DOC record and storage showed the matching single UUID file. Other test outcomes, including final deletion, were reported by the developer during guided testing. These are manual local tests, not automated test-suite results.
+
+## 15. Local Startup and Shutdown
+
+From the repository backend directory, in PowerShell:
+
+```powershell
+$env:DB_PASSWORD = "YOUR_LOCAL_PASSWORD"
+$env:JWT_SECRET = "YOUR_SECURE_EXISTING_SECRET"
+.\mvnw.cmd spring-boot:run
+```
+
+Use the actual securely stored secret, not the placeholder. A new secret can be generated with a cryptographically secure random generator (64 bytes, Base64); old JWTs then become invalid. Environment variables set this way are session-scoped. `DB_USERNAME` defaults to postgres.
+
+In a separate terminal, from the frontend directory:
+
+```powershell
+npm run dev
+```
+
+Stop each server using Ctrl+C in its own terminal. Obtain a fresh login token when expired or after secret rotation. Do not commit secrets or sample/private resume storage.
 
 ---
 

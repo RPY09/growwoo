@@ -1,7 +1,8 @@
-
 package com.growwoo.config;
 
 import com.growwoo.security.JwtAuthenticationFilter;
+
+import jakarta.servlet.DispatcherType;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -62,7 +63,18 @@ public class SecurityConfig {
             )
 
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/v1/auth/**").permitAll()
+
+                // Allow internal error dispatches
+                .dispatcherTypeMatchers(
+                    DispatcherType.ERROR
+                ).permitAll()
+
+                // Public authentication endpoints
+                .requestMatchers(
+                    "/api/v1/auth/**"
+                ).permitAll()
+
+                // Protect all remaining endpoints
                 .anyRequest().authenticated()
             )
 

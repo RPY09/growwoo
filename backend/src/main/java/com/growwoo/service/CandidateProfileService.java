@@ -1,6 +1,6 @@
-
 package com.growwoo.service;
 
+import com.growwoo.dto.CandidateProfileRequest;
 import com.growwoo.entity.CandidateProfile;
 import com.growwoo.entity.User;
 import com.growwoo.repository.CandidateProfileRepository;
@@ -26,7 +26,7 @@ public class CandidateProfileService {
     @Transactional
     public CandidateProfile saveProfile(
             String email,
-            CandidateProfile profileData) {
+            CandidateProfileRequest request) {
 
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() ->
@@ -38,14 +38,38 @@ public class CandidateProfileService {
 
         profile.setUser(user);
 
-        profile.setMobileNumber(profileData.getMobileNumber());
-        profile.setCurrentCity(profileData.getCurrentCity());
-        profile.setCurrentState(profileData.getCurrentState());
-        profile.setCountry(profileData.getCountry());
-        profile.setLinkedinUrl(profileData.getLinkedinUrl());
-        profile.setGithubUrl(profileData.getGithubUrl());
-        profile.setPortfolioUrl(profileData.getPortfolioUrl());
+        // Basic Personal Information
+        profile.setFirstName(request.getFirstName());
+        profile.setLastName(request.getLastName());
+        profile.setMobileNumber(request.getMobileNumber());
+        profile.setCountryCode(request.getCountryCode());
+        profile.setCountry(request.getCountry());
+        profile.setDateOfBirth(request.getDateOfBirth());
+        profile.setGender(request.getGender());
+
+        // Address Details
+        profile.setStreetAddress(request.getStreetAddress());
+        profile.setCurrentCity(request.getCurrentCity());
+        profile.setCurrentState(request.getCurrentState());
+        profile.setPostalCode(request.getPostalCode());
+
+        // Professional Links
+        profile.setLinkedinUrl(request.getLinkedinUrl());
+        profile.setGithubUrl(request.getGithubUrl());
+        profile.setPortfolioUrl(request.getPortfolioUrl());
 
         return profileRepository.save(profile);
     }
+    @Transactional(readOnly = true)
+public CandidateProfile getProfile(String email) {
+
+    User user = userRepository.findByEmail(email)
+            .orElseThrow(() ->
+                    new IllegalArgumentException("User not found"));
+
+    return profileRepository.findByUserId(user.getId())
+            .orElseThrow(() ->
+                    new IllegalArgumentException(
+                            "Candidate profile not found"));
+}
 }

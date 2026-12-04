@@ -1,8 +1,9 @@
-
 package com.growwoo.entity;
 
 import jakarta.persistence.*;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "experiences")
@@ -16,27 +17,53 @@ public class Experience {
     @JoinColumn(name = "candidate_profile_id", nullable = false)
     private CandidateProfile candidateProfile;
 
+    // Basic Experience Details
     private String jobTitle;
     private String companyName;
     private String employmentType;
-    private String location;
 
     private LocalDate startDate;
     private LocalDate endDate;
 
     private Boolean currentlyWorking = false;
 
+    // Purpose of the Role
     @Column(columnDefinition = "TEXT")
-    private String description;
+    private String rolePurpose;
 
+    // Specific Tasks Performed
+    @ElementCollection
+    @CollectionTable(
+        name = "experience_tasks",
+        joinColumns = @JoinColumn(name = "experience_id")
+    )
+    @OrderColumn(name = "task_order")
+    @Column(name = "task", columnDefinition = "TEXT")
+    private List<String> tasks = new ArrayList<>();
+
+    // Technologies and Tools
     @Column(columnDefinition = "TEXT")
     private String technologiesUsed;
 
-    // Additional fields matching GrowWoo frontend
+    // Implementation Approach
+    @Column(columnDefinition = "TEXT")
+    private String implementationApproach;
 
+    // Individual Contribution
+    @Column(columnDefinition = "TEXT")
+    private String individualContribution;
+
+    // Result of Work
+    @Column(columnDefinition = "TEXT")
+    private String workResult;
+
+    // Existing Fields - Retained for Compatibility
+    private String location;
     private String domain;
-
     private String duration;
+
+    @Column(columnDefinition = "TEXT")
+    private String description;
 
     @Column(columnDefinition = "TEXT")
     private String responsibilities;
@@ -55,7 +82,8 @@ public class Experience {
         return candidateProfile;
     }
 
-    public void setCandidateProfile(CandidateProfile candidateProfile) {
+    public void setCandidateProfile(
+            CandidateProfile candidateProfile) {
         this.candidateProfile = candidateProfile;
     }
 
@@ -83,14 +111,6 @@ public class Experience {
         this.employmentType = employmentType;
     }
 
-    public String getLocation() {
-        return location;
-    }
-
-    public void setLocation(String location) {
-        this.location = location;
-    }
-
     public LocalDate getStartDate() {
         return startDate;
     }
@@ -115,12 +135,22 @@ public class Experience {
         this.currentlyWorking = currentlyWorking;
     }
 
-    public String getDescription() {
-        return description;
+    public String getRolePurpose() {
+        return rolePurpose;
     }
 
-    public void setDescription(String description) {
-        this.description = description;
+    public void setRolePurpose(String rolePurpose) {
+        this.rolePurpose = rolePurpose;
+    }
+
+    public List<String> getTasks() {
+        return tasks;
+    }
+
+    public void setTasks(List<String> tasks) {
+        this.tasks = tasks == null
+                ? new ArrayList<>()
+                : new ArrayList<>(tasks);
     }
 
     public String getTechnologiesUsed() {
@@ -129,6 +159,40 @@ public class Experience {
 
     public void setTechnologiesUsed(String technologiesUsed) {
         this.technologiesUsed = technologiesUsed;
+    }
+
+    public String getImplementationApproach() {
+        return implementationApproach;
+    }
+
+    public void setImplementationApproach(
+            String implementationApproach) {
+        this.implementationApproach = implementationApproach;
+    }
+
+    public String getIndividualContribution() {
+        return individualContribution;
+    }
+
+    public void setIndividualContribution(
+            String individualContribution) {
+        this.individualContribution = individualContribution;
+    }
+
+    public String getWorkResult() {
+        return workResult;
+    }
+
+    public void setWorkResult(String workResult) {
+        this.workResult = workResult;
+    }
+
+    public String getLocation() {
+        return location;
+    }
+
+    public void setLocation(String location) {
+        this.location = location;
     }
 
     public String getDomain() {
@@ -145,6 +209,14 @@ public class Experience {
 
     public void setDuration(String duration) {
         this.duration = duration;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
     }
 
     public String getResponsibilities() {
