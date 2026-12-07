@@ -7,8 +7,10 @@ import com.growwoo.repository.CandidateProfileRepository;
 import com.growwoo.repository.EducationRepository;
 import com.growwoo.repository.UserRepository;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -29,46 +31,110 @@ public class EducationService {
         this.userRepository = userRepository;
     }
 
-    // Save Education Details
+    // 1. Save Education Details
     @Transactional
     public Education saveEducation(
             String email,
             Education educationData) {
 
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() ->
-                        new IllegalArgumentException("User not found"));
-
-        CandidateProfile profile = profileRepository
-                .findByUserId(user.getId())
-                .orElseThrow(() ->
-                        new IllegalArgumentException(
-                                "Candidate profile not found"));
+        CandidateProfile profile = getCandidateProfile(email);
 
         Education education = new Education();
 
         education.setCandidateProfile(profile);
 
+        mapEducationDetails(education, educationData);
+
+        return educationRepository.save(education);
+    }
+
+    // 2. Retrieve All Education Details
+    @Transactional(readOnly = true)
+    public List<Education> getEducation(String email) {
+
+        CandidateProfile profile = getCandidateProfile(email);
+
+        return educationRepository
+                .findByCandidateProfileId(profile.getId());
+    }
+
+    // 3. Update Education Details
+    @Transactional
+    public Education updateEducation(
+            String email,
+            Long educationId,
+            Education educationData) {
+
+        CandidateProfile profile = getCandidateProfile(email);
+
+        Education education = educationRepository
+                .findByIdAndCandidateProfileId(
+                        educationId,
+                        profile.getId())
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Education record not found"));
+
+        mapEducationDetails(education, educationData);
+
+        return educationRepository.save(education);
+    }
+
+    // 4. Delete Education Details
+    @Transactional
+    public void deleteEducation(
+            String email,
+            Long educationId) {
+
+        CandidateProfile profile = getCandidateProfile(email);
+
+        Education education = educationRepository
+                .findByIdAndCandidateProfileId(
+                        educationId,
+                        profile.getId())
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Education record not found"));
+
+        educationRepository.delete(education);
+    }
+
+    // 5. Map Education Fields
+    private void mapEducationDetails(
+            Education education,
+            Education educationData) {
+
         // Education Details
-        education.setDegree(educationData.getDegree());
+        education.setDegree(
+                educationData.getDegree());
+
         education.setSpecialization(
                 educationData.getSpecialization());
+
         education.setInstitution(
                 educationData.getInstitution());
+
         education.setUniversity(
                 educationData.getUniversity());
+
         education.setCurrentStatus(
                 educationData.getCurrentStatus());
 
         // Education Duration
         education.setStartDate(
                 educationData.getStartDate());
+
         education.setCompletionDate(
                 educationData.getCompletionDate());
 
         // Academic Performance
-        education.setGrade(educationData.getGrade());
-        education.setGradeType(educationData.getGradeType());
+        education.setGrade(
+                educationData.getGrade());
+
+        education.setGradeType(
+                educationData.getGradeType());
 
         // Institution Address
         education.setInstitutionAddress(
@@ -77,27 +143,25 @@ public class EducationService {
         // Existing Fields
         education.setGraduationYear(
                 educationData.getGraduationYear());
+
         education.setAdditionalAcademicHistory(
                 educationData.getAdditionalAcademicHistory());
-
-        return educationRepository.save(education);
     }
 
-    // Retrieve All Education Details
-    @Transactional(readOnly = true)
-    public List<Education> getEducation(String email) {
+    // 6. Retrieve Authenticated Candidate Profile
+    private CandidateProfile getCandidateProfile(String email) {
 
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() ->
-                        new IllegalArgumentException("User not found"));
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "User not found"));
 
-        CandidateProfile profile = profileRepository
+        return profileRepository
                 .findByUserId(user.getId())
                 .orElseThrow(() ->
-                        new IllegalArgumentException(
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
                                 "Candidate profile not found"));
-
-        return educationRepository
-                .findByCandidateProfileId(profile.getId());
     }
 }

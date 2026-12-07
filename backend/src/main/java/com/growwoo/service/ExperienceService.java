@@ -35,7 +35,7 @@ public class ExperienceService {
         this.userRepository = userRepository;
     }
 
-    // Save Overall Experience Selection
+    // 1. Save Overall Experience Selection
     @Transactional
     public String saveExperienceType(
             String email,
@@ -94,7 +94,7 @@ public class ExperienceService {
         return profile.getExperienceType();
     }
 
-    // Retrieve Overall Experience Selection
+    // 2. Retrieve Overall Experience Selection
     @Transactional(readOnly = true)
     public String getExperienceType(String email) {
 
@@ -103,7 +103,7 @@ public class ExperienceService {
         return profile.getExperienceType();
     }
 
-    // Save Individual Experience Record
+    // 3. Save Individual Experience Record
     @Transactional
     public Experience saveExperience(
             String email,
@@ -111,10 +111,97 @@ public class ExperienceService {
 
         CandidateProfile profile = getCandidateProfile(email);
 
-        String experienceType = profile.getExperienceType();
+        validateEmploymentType(
+                profile,
+                experienceData.getEmploymentType());
 
-        String employmentType =
-                experienceData.getEmploymentType();
+        Experience experience = new Experience();
+
+        experience.setCandidateProfile(profile);
+
+        mapExperienceDetails(experience, experienceData);
+
+        return experienceRepository.save(experience);
+    }
+
+    // 4. Retrieve All Experience Records
+    @Transactional(readOnly = true)
+    public List<Experience> getExperience(String email) {
+
+        CandidateProfile profile = getCandidateProfile(email);
+
+        List<Experience> experiences =
+                experienceRepository.findByCandidateProfileId(
+                        profile.getId());
+
+        // Initialize tasks before transaction closes
+        for (Experience experience : experiences) {
+
+            experience.getTasks().size();
+        }
+
+        return experiences;
+    }
+
+    // 5. Update Individual Experience Record
+    @Transactional
+    public Experience updateExperience(
+            String email,
+            Long experienceId,
+            Experience experienceData) {
+
+        CandidateProfile profile = getCandidateProfile(email);
+
+        Experience experience = experienceRepository
+                .findByIdAndCandidateProfileId(
+                        experienceId,
+                        profile.getId())
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Experience record not found"));
+
+        validateEmploymentType(
+                profile,
+                experienceData.getEmploymentType());
+
+        mapExperienceDetails(experience, experienceData);
+
+        Experience updatedExperience =
+                experienceRepository.save(experience);
+
+        // Initialize tasks before transaction closes
+        updatedExperience.getTasks().size();
+
+        return updatedExperience;
+    }
+
+    // 6. Delete Individual Experience Record
+    @Transactional
+    public void deleteExperience(
+            String email,
+            Long experienceId) {
+
+        CandidateProfile profile = getCandidateProfile(email);
+
+        Experience experience = experienceRepository
+                .findByIdAndCandidateProfileId(
+                        experienceId,
+                        profile.getId())
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Experience record not found"));
+
+        experienceRepository.delete(experience);
+    }
+
+    // 7. Validate Employment Type
+    private void validateEmploymentType(
+            CandidateProfile profile,
+            String employmentType) {
+
+        String experienceType = profile.getExperienceType();
 
         // Validate individual employment type
         if (!"FULL_TIME".equals(employmentType)
@@ -133,7 +220,7 @@ public class ExperienceService {
                     "Select your experience type first");
         }
 
-        // Freshers cannot add experience records
+        // Freshers cannot add or update experience records
         if ("NONE".equals(experienceType)) {
 
             throw new ResponseStatusException(
@@ -149,10 +236,12 @@ public class ExperienceService {
                     HttpStatus.BAD_REQUEST,
                     "Employment type does not match experience selection");
         }
+    }
 
-        Experience experience = new Experience();
-
-        experience.setCandidateProfile(profile);
+    // 8. Map Experience Details
+    private void mapExperienceDetails(
+            Experience experience,
+            Experience experienceData) {
 
         // Basic Experience Details
         experience.setCompanyName(
@@ -219,30 +308,9 @@ public class ExperienceService {
 
         experience.setAchievements(
                 experienceData.getAchievements());
-
-        return experienceRepository.save(experience);
     }
 
-    // Retrieve All Experience Records
-    @Transactional(readOnly = true)
-    public List<Experience> getExperience(String email) {
-
-        CandidateProfile profile = getCandidateProfile(email);
-
-        List<Experience> experiences =
-                experienceRepository.findByCandidateProfileId(
-                        profile.getId());
-
-        // Initialize tasks before transaction closes
-        for (Experience experience : experiences) {
-
-            experience.getTasks().size();
-        }
-
-        return experiences;
-    }
-
-    // Retrieve Candidate Profile
+    // 9. Retrieve Authenticated Candidate Profile
     private CandidateProfile getCandidateProfile(String email) {
 
         User user = userRepository.findByEmail(email)

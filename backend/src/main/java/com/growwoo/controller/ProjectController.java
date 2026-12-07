@@ -112,7 +112,7 @@ public class ProjectController {
     ) {}
 
     // ==========================================
-    // SAVE OVERALL PROJECT SELECTION
+    // 1. SAVE OVERALL PROJECT SELECTION
     // ==========================================
 
     @PutMapping("/projects/selection")
@@ -137,7 +137,7 @@ public class ProjectController {
     }
 
     // ==========================================
-    // GET OVERALL PROJECT SELECTION
+    // 2. GET OVERALL PROJECT SELECTION
     // ==========================================
 
     @GetMapping("/projects/selection")
@@ -155,7 +155,7 @@ public class ProjectController {
     }
 
     // ==========================================
-    // SAVE INDIVIDUAL PROJECT
+    // 3. SAVE INDIVIDUAL PROJECT
     // ==========================================
 
     @PostMapping("/projects")
@@ -163,18 +163,127 @@ public class ProjectController {
             @Valid @RequestBody ProjectRequest request,
             Authentication authentication) {
 
+        String validationError = validateProject(request);
+
+        if (validationError != null) {
+
+            return ResponseEntity.badRequest().body(
+                    Map.of("message", validationError)
+            );
+        }
+
+        Project project = mapToEntity(request);
+
+        Project savedProject =
+                projectService.saveProject(
+                        authentication.getName(),
+                        project
+                );
+
+        return ResponseEntity.ok(
+                Map.of(
+                        "message",
+                        "Project saved successfully",
+                        "projectId",
+                        savedProject.getId().toString()
+                )
+        );
+    }
+
+    // ==========================================
+    // 4. RETRIEVE ALL PROJECTS
+    // ==========================================
+
+    @GetMapping("/projects")
+    public ResponseEntity<List<ProjectResponse>> getProjects(
+            Authentication authentication) {
+
+        List<Project> projects =
+                projectService.getProjects(
+                        authentication.getName()
+                );
+
+        List<ProjectResponse> response = projects
+                .stream()
+                .map(this::mapToResponse)
+                .toList();
+
+        return ResponseEntity.ok(response);
+    }
+
+    // ==========================================
+    // 5. UPDATE INDIVIDUAL PROJECT
+    // ==========================================
+
+    @PutMapping("/projects/{projectId}")
+    public ResponseEntity<Map<String, String>> updateProject(
+            @PathVariable("projectId") Long projectId,
+            @Valid @RequestBody ProjectRequest request,
+            Authentication authentication) {
+
+        String validationError = validateProject(request);
+
+        if (validationError != null) {
+
+            return ResponseEntity.badRequest().body(
+                    Map.of("message", validationError)
+            );
+        }
+
+        Project project = mapToEntity(request);
+
+        Project updatedProject =
+                projectService.updateProject(
+                        authentication.getName(),
+                        projectId,
+                        project
+                );
+
+        return ResponseEntity.ok(
+                Map.of(
+                        "message",
+                        "Project updated successfully",
+                        "projectId",
+                        updatedProject.getId().toString()
+                )
+        );
+    }
+
+    // ==========================================
+    // 6. DELETE INDIVIDUAL PROJECT
+    // ==========================================
+
+    @DeleteMapping("/projects/{projectId}")
+    public ResponseEntity<Map<String, String>> deleteProject(
+            @PathVariable("projectId") Long projectId,
+            Authentication authentication) {
+
+        projectService.deleteProject(
+                authentication.getName(),
+                projectId
+        );
+
+        return ResponseEntity.ok(
+                Map.of(
+                        "message",
+                        "Project deleted successfully"
+                )
+        );
+    }
+
+    // ==========================================
+    // 7. COMMON PROJECT VALIDATION
+    // ==========================================
+
+    private String validateProject(ProjectRequest request) {
+
         // At least one technology category is required
         if (isBlank(request.languagesUsed())
                 && isBlank(request.frameworksUsed())
                 && isBlank(request.databaseUsed())
                 && isBlank(request.toolsAndLibraries())) {
 
-            return ResponseEntity.badRequest().body(
-                    Map.of(
-                            "message",
-                            "At least one technology is required"
-                    )
-            );
+            return "At least one technology is required";
         }
 
         // At least one project link is required
@@ -182,49 +291,38 @@ public class ProjectController {
                 && isBlank(request.liveUrl())
                 && isBlank(request.documentationUrl())) {
 
-            return ResponseEntity.badRequest().body(
-                    Map.of(
-                            "message",
-                            "At least one project link is required"
-                    )
-            );
+            return "At least one project link is required";
         }
 
         // Validate GitHub URL
         if (!isBlank(request.githubUrl())
                 && !isValidUrl(request.githubUrl())) {
 
-            return ResponseEntity.badRequest().body(
-                    Map.of(
-                            "message",
-                            "Invalid GitHub URL"
-                    )
-            );
+            return "Invalid GitHub URL";
         }
 
         // Validate Live Demo URL
         if (!isBlank(request.liveUrl())
                 && !isValidUrl(request.liveUrl())) {
 
-            return ResponseEntity.badRequest().body(
-                    Map.of(
-                            "message",
-                            "Invalid live demo URL"
-                    )
-            );
+            return "Invalid live demo URL";
         }
 
         // Validate Documentation or Video URL
         if (!isBlank(request.documentationUrl())
                 && !isValidUrl(request.documentationUrl())) {
 
-            return ResponseEntity.badRequest().body(
-                    Map.of(
-                            "message",
-                            "Invalid documentation or video URL"
-                    )
-            );
+            return "Invalid documentation or video URL";
         }
+
+        return null;
+    }
+
+    // ==========================================
+    // 8. CONVERT REQUEST DTO TO ENTITY
+    // ==========================================
+
+    private Project mapToEntity(ProjectRequest request) {
 
         Project project = new Project();
 
@@ -290,65 +388,39 @@ public class ProjectController {
         project.setFeatures(
                 request.features());
 
-        Project savedProject =
-                projectService.saveProject(
-                        authentication.getName(),
-                        project
-                );
+        return project;
+    }
 
-        return ResponseEntity.ok(
-                Map.of(
-                        "message",
-                        "Project saved successfully",
-                        "projectId",
-                        savedProject.getId().toString()
-                )
+    // ==========================================
+    // 9. CONVERT ENTITY TO RESPONSE DTO
+    // ==========================================
+
+    private ProjectResponse mapToResponse(Project project) {
+
+        return new ProjectResponse(
+
+                project.getId(),
+                project.getProjectName(),
+                project.getProjectType(),
+                project.getProblemStatement(),
+                project.getLanguagesUsed(),
+                project.getFrameworksUsed(),
+                project.getDatabaseUsed(),
+                project.getToolsAndLibraries(),
+                List.copyOf(project.getProjectFeatures()),
+                project.getContributions(),
+                project.getIntegrations(),
+                project.getGithubUrl(),
+                project.getLiveUrl(),
+                project.getDocumentationUrl(),
+                project.getDescription(),
+                project.getTechnologiesUsed(),
+                project.getFeatures()
         );
     }
 
     // ==========================================
-    // RETRIEVE ALL PROJECTS
-    // ==========================================
-
-    @GetMapping("/projects")
-    public ResponseEntity<List<ProjectResponse>> getProjects(
-            Authentication authentication) {
-
-        List<Project> projects =
-                projectService.getProjects(
-                        authentication.getName()
-                );
-
-        List<ProjectResponse> response = projects
-                .stream()
-                .map(project -> new ProjectResponse(
-
-                        project.getId(),
-                        project.getProjectName(),
-                        project.getProjectType(),
-                        project.getProblemStatement(),
-                        project.getLanguagesUsed(),
-                        project.getFrameworksUsed(),
-                        project.getDatabaseUsed(),
-                        project.getToolsAndLibraries(),
-                        List.copyOf(project.getProjectFeatures()),
-                        project.getContributions(),
-                        project.getIntegrations(),
-                        project.getGithubUrl(),
-                        project.getLiveUrl(),
-                        project.getDocumentationUrl(),
-                        project.getDescription(),
-                        project.getTechnologiesUsed(),
-                        project.getFeatures()
-
-                ))
-                .toList();
-
-        return ResponseEntity.ok(response);
-    }
-
-    // ==========================================
-    // HELPER METHODS
+    // 10. HELPER METHODS
     // ==========================================
 
     private boolean isBlank(String value) {

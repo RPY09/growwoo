@@ -2,6 +2,7 @@ package com.growwoo.entity;
 
 import jakarta.persistence.*;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "candidate_profiles")
@@ -40,6 +41,14 @@ public class CandidateProfile {
 
     // Overall Project Selection
     private Boolean hasProjects;
+
+    // Registration Completion
+    private Boolean registrationCompleted = false;
+
+    private LocalDateTime registrationCompletedAt;
+
+    // Specialist Preference
+    private Boolean specialistRequested;
 
     public CandidateProfile() {
     }
@@ -182,5 +191,41 @@ public class CandidateProfile {
 
     public void setHasProjects(Boolean hasProjects) {
         this.hasProjects = hasProjects;
+    }
+
+    // Registration Completion Getters and Setters
+
+    public Boolean getRegistrationCompleted() {
+        return Boolean.TRUE.equals(registrationCompleted);
+    }
+
+    public void setRegistrationCompleted(
+            Boolean registrationCompleted) {
+
+        this.registrationCompleted =
+                Boolean.TRUE.equals(registrationCompleted);
+    }
+
+    public LocalDateTime getRegistrationCompletedAt() {
+        return registrationCompletedAt;
+    }
+
+    public void setRegistrationCompletedAt(
+            LocalDateTime registrationCompletedAt) {
+
+        this.registrationCompletedAt =
+                registrationCompletedAt;
+    }
+
+    // Specialist Preference Getters and Setters
+
+    public Boolean getSpecialistRequested() {
+        return specialistRequested;
+    }
+
+    public void setSpecialistRequested(
+            Boolean specialistRequested) {
+
+        this.specialistRequested = specialistRequested;
     }
 }

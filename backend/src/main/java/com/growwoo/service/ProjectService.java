@@ -33,7 +33,7 @@ public class ProjectService {
     }
 
     // ==========================================
-    // SAVE OVERALL PROJECT SELECTION
+    // 1. SAVE OVERALL PROJECT SELECTION
     // ==========================================
 
     @Transactional
@@ -71,7 +71,7 @@ public class ProjectService {
     }
 
     // ==========================================
-    // RETRIEVE OVERALL PROJECT SELECTION
+    // 2. RETRIEVE OVERALL PROJECT SELECTION
     // ==========================================
 
     @Transactional(readOnly = true)
@@ -83,7 +83,7 @@ public class ProjectService {
     }
 
     // ==========================================
-    // SAVE INDIVIDUAL PROJECT
+    // 3. SAVE INDIVIDUAL PROJECT
     // ==========================================
 
     @Transactional
@@ -93,6 +93,103 @@ public class ProjectService {
 
         CandidateProfile profile = getCandidateProfile(email);
 
+        validateProjectSelection(profile);
+
+        Project project = new Project();
+
+        project.setCandidateProfile(profile);
+
+        mapProjectDetails(project, projectData);
+
+        return projectRepository.save(project);
+    }
+
+    // ==========================================
+    // 4. RETRIEVE ALL PROJECTS
+    // ==========================================
+
+    @Transactional(readOnly = true)
+    public List<Project> getProjects(String email) {
+
+        CandidateProfile profile = getCandidateProfile(email);
+
+        List<Project> projects =
+                projectRepository.findByCandidateProfileId(
+                        profile.getId());
+
+        // Initialize features before transaction closes
+        for (Project project : projects) {
+
+            project.getProjectFeatures().size();
+        }
+
+        return projects;
+    }
+
+    // ==========================================
+    // 5. UPDATE INDIVIDUAL PROJECT
+    // ==========================================
+
+    @Transactional
+    public Project updateProject(
+            String email,
+            Long projectId,
+            Project projectData) {
+
+        CandidateProfile profile = getCandidateProfile(email);
+
+        Project project = projectRepository
+                .findByIdAndCandidateProfileId(
+                        projectId,
+                        profile.getId())
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Project record not found"));
+
+        validateProjectSelection(profile);
+
+        mapProjectDetails(project, projectData);
+
+        Project updatedProject =
+                projectRepository.save(project);
+
+        // Initialize features before transaction closes
+        updatedProject.getProjectFeatures().size();
+
+        return updatedProject;
+    }
+
+    // ==========================================
+    // 6. DELETE INDIVIDUAL PROJECT
+    // ==========================================
+
+    @Transactional
+    public void deleteProject(
+            String email,
+            Long projectId) {
+
+        CandidateProfile profile = getCandidateProfile(email);
+
+        Project project = projectRepository
+                .findByIdAndCandidateProfileId(
+                        projectId,
+                        profile.getId())
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "Project record not found"));
+
+        projectRepository.delete(project);
+    }
+
+    // ==========================================
+    // 7. VALIDATE PROJECT SELECTION
+    // ==========================================
+
+    private void validateProjectSelection(
+            CandidateProfile profile) {
+
         // Ensure project selection is submitted
         if (profile.getHasProjects() == null) {
 
@@ -101,17 +198,22 @@ public class ProjectService {
                     "Select whether you have projects first");
         }
 
-        // Candidates who selected No cannot add projects
+        // Candidates who selected No cannot add or update projects
         if (Boolean.FALSE.equals(profile.getHasProjects())) {
 
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
                     "Candidate has selected no projects");
         }
+    }
 
-        Project project = new Project();
+    // ==========================================
+    // 8. MAP PROJECT DETAILS
+    // ==========================================
 
-        project.setCandidateProfile(profile);
+    private void mapProjectDetails(
+            Project project,
+            Project projectData) {
 
         // Basic Project Details
 
@@ -174,34 +276,10 @@ public class ProjectService {
 
         project.setFeatures(
                 projectData.getFeatures());
-
-        return projectRepository.save(project);
     }
 
     // ==========================================
-    // RETRIEVE ALL PROJECTS
-    // ==========================================
-
-    @Transactional(readOnly = true)
-    public List<Project> getProjects(String email) {
-
-        CandidateProfile profile = getCandidateProfile(email);
-
-        List<Project> projects =
-                projectRepository.findByCandidateProfileId(
-                        profile.getId());
-
-        // Initialize features before transaction closes
-        for (Project project : projects) {
-
-            project.getProjectFeatures().size();
-        }
-
-        return projects;
-    }
-
-    // ==========================================
-    // RETRIEVE CANDIDATE PROFILE
+    // 9. RETRIEVE AUTHENTICATED CANDIDATE PROFILE
     // ==========================================
 
     private CandidateProfile getCandidateProfile(String email) {

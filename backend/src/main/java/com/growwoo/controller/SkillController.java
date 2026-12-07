@@ -84,7 +84,7 @@ public class SkillController {
     ) {}
 
     // ==========================================
-    // SAVE MULTIPLE SKILLS
+    // 1. SAVE MULTIPLE SKILLS
     // ==========================================
 
     @PostMapping("/skills")
@@ -94,35 +94,7 @@ public class SkillController {
 
         List<Skill> skills = request.skills()
                 .stream()
-                .map(skillRequest -> {
-
-                    Skill skill = new Skill();
-
-                    skill.setSkillName(
-                            skillRequest.skillName().trim());
-
-                    skill.setCategory(
-                            skillRequest.category().trim());
-
-                    skill.setProficiency(
-                            skillRequest.proficiency().trim());
-
-                    skill.setWhereUsed(
-                            skillRequest.whereUsed().trim());
-
-                    skill.setRecency(
-                            skillRequest.recency().trim());
-
-                    skill.setSupportingProjectOrExperience(
-                            normalizeOptionalValue(
-                                    skillRequest
-                                    .supportingProjectOrExperience()
-                            )
-                    );
-
-                    return skill;
-
-                })
+                .map(this::mapToEntity)
                 .toList();
 
         List<Skill> savedSkills =
@@ -146,7 +118,7 @@ public class SkillController {
     }
 
     // ==========================================
-    // RETRIEVE ALL CANDIDATE SKILLS
+    // 2. RETRIEVE ALL CANDIDATE SKILLS
     // ==========================================
 
     @GetMapping("/skills")
@@ -167,7 +139,88 @@ public class SkillController {
     }
 
     // ==========================================
-    // CONVERT ENTITY TO RESPONSE DTO
+    // 3. UPDATE INDIVIDUAL SKILL
+    // ==========================================
+
+    @PutMapping("/skills/{skillId}")
+    public ResponseEntity<Map<String, Object>> updateSkill(
+            @PathVariable("skillId") Long skillId,
+            @Valid @RequestBody SkillRequest request,
+            Authentication authentication) {
+
+        Skill skill = mapToEntity(request);
+
+        Skill updatedSkill =
+                skillService.updateSkill(
+                        authentication.getName(),
+                        skillId,
+                        skill
+                );
+
+        return ResponseEntity.ok(
+                Map.of(
+                        "message", "Skill updated successfully",
+                        "skill", toSkillResponse(updatedSkill)
+                )
+        );
+    }
+
+    // ==========================================
+    // 4. DELETE INDIVIDUAL SKILL
+    // ==========================================
+
+    @DeleteMapping("/skills/{skillId}")
+    public ResponseEntity<Map<String, String>> deleteSkill(
+            @PathVariable("skillId") Long skillId,
+            Authentication authentication) {
+
+        skillService.deleteSkill(
+                authentication.getName(),
+                skillId
+        );
+
+        return ResponseEntity.ok(
+                Map.of(
+                        "message",
+                        "Skill deleted successfully"
+                )
+        );
+    }
+
+    // ==========================================
+    // 5. CONVERT REQUEST DTO TO ENTITY
+    // ==========================================
+
+    private Skill mapToEntity(SkillRequest request) {
+
+        Skill skill = new Skill();
+
+        skill.setSkillName(
+                request.skillName().trim());
+
+        skill.setCategory(
+                request.category().trim());
+
+        skill.setProficiency(
+                request.proficiency().trim());
+
+        skill.setWhereUsed(
+                request.whereUsed().trim());
+
+        skill.setRecency(
+                request.recency().trim());
+
+        skill.setSupportingProjectOrExperience(
+                normalizeOptionalValue(
+                        request.supportingProjectOrExperience()
+                )
+        );
+
+        return skill;
+    }
+
+    // ==========================================
+    // 6. CONVERT ENTITY TO RESPONSE DTO
     // ==========================================
 
     private SkillResponse toSkillResponse(Skill skill) {
@@ -186,7 +239,7 @@ public class SkillController {
     }
 
     // ==========================================
-    // NORMALIZE OPTIONAL TEXT
+    // 7. NORMALIZE OPTIONAL TEXT
     // ==========================================
 
     private String normalizeOptionalValue(String value) {

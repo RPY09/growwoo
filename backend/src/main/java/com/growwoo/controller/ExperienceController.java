@@ -38,8 +38,8 @@ public class ExperienceController {
 
             @NotBlank(message = "Experience type is required")
             @Pattern(
-                regexp = "FULL_TIME|INTERNSHIP|BOTH|NONE",
-                message = "Invalid experience type"
+                    regexp = "FULL_TIME|INTERNSHIP|BOTH|NONE",
+                    message = "Invalid experience type"
             )
             String experienceType
 
@@ -63,14 +63,14 @@ public class ExperienceController {
 
             @NotBlank(message = "Employment type is required")
             @Pattern(
-                regexp = "FULL_TIME|INTERNSHIP",
-                message = "Invalid employment type"
+                    regexp = "FULL_TIME|INTERNSHIP",
+                    message = "Invalid employment type"
             )
             String employmentType,
 
             @NotNull(message = "Start date is required")
             @PastOrPresent(
-                message = "Start date cannot be in the future"
+                    message = "Start date cannot be in the future"
             )
             LocalDate startDate,
 
@@ -136,7 +136,7 @@ public class ExperienceController {
     ) {}
 
     // ==========================================
-    // SAVE OVERALL EXPERIENCE SELECTION
+    // 1. SAVE OVERALL EXPERIENCE SELECTION
     // ==========================================
 
     @PutMapping("/experience/type")
@@ -161,7 +161,7 @@ public class ExperienceController {
     }
 
     // ==========================================
-    // GET OVERALL EXPERIENCE SELECTION
+    // 2. GET OVERALL EXPERIENCE SELECTION
     // ==========================================
 
     @GetMapping("/experience/type")
@@ -179,7 +179,7 @@ public class ExperienceController {
     }
 
     // ==========================================
-    // SAVE INDIVIDUAL EXPERIENCE RECORD
+    // 3. SAVE INDIVIDUAL EXPERIENCE RECORD
     // ==========================================
 
     @PostMapping("/experience")
@@ -187,18 +187,128 @@ public class ExperienceController {
             @Valid @RequestBody ExperienceRequest request,
             Authentication authentication) {
 
+        String validationError = validateExperience(request);
+
+        if (validationError != null) {
+
+            return ResponseEntity.badRequest().body(
+                    Map.of("message", validationError)
+            );
+        }
+
+        Experience experience = mapToEntity(request);
+
+        Experience savedExperience =
+                experienceService.saveExperience(
+                        authentication.getName(),
+                        experience
+                );
+
+        return ResponseEntity.ok(
+                Map.of(
+                        "message",
+                        "Experience saved successfully",
+                        "experienceId",
+                        savedExperience.getId().toString()
+                )
+        );
+    }
+
+    // ==========================================
+    // 4. GET ALL EXPERIENCE RECORDS
+    // ==========================================
+
+    @GetMapping("/experience")
+    public ResponseEntity<List<ExperienceResponse>> getExperience(
+            Authentication authentication) {
+
+        List<Experience> experiences =
+                experienceService.getExperience(
+                        authentication.getName()
+                );
+
+        List<ExperienceResponse> response = experiences
+                .stream()
+                .map(this::mapToResponse)
+                .toList();
+
+        return ResponseEntity.ok(response);
+    }
+
+    // ==========================================
+    // 5. UPDATE INDIVIDUAL EXPERIENCE RECORD
+    // ==========================================
+
+    @PutMapping("/experience/{experienceId}")
+    public ResponseEntity<Map<String, String>> updateExperience(
+            @PathVariable("experienceId") Long experienceId,
+            @Valid @RequestBody ExperienceRequest request,
+            Authentication authentication) {
+
+        String validationError = validateExperience(request);
+
+        if (validationError != null) {
+
+            return ResponseEntity.badRequest().body(
+                    Map.of("message", validationError)
+            );
+        }
+
+        Experience experience = mapToEntity(request);
+
+        Experience updatedExperience =
+                experienceService.updateExperience(
+                        authentication.getName(),
+                        experienceId,
+                        experience
+                );
+
+        return ResponseEntity.ok(
+                Map.of(
+                        "message",
+                        "Experience updated successfully",
+                        "experienceId",
+                        updatedExperience.getId().toString()
+                )
+        );
+    }
+
+    // ==========================================
+    // 6. DELETE INDIVIDUAL EXPERIENCE RECORD
+    // ==========================================
+
+    @DeleteMapping("/experience/{experienceId}")
+    public ResponseEntity<Map<String, String>> deleteExperience(
+            @PathVariable("experienceId") Long experienceId,
+            Authentication authentication) {
+
+        experienceService.deleteExperience(
+                authentication.getName(),
+                experienceId
+        );
+
+        return ResponseEntity.ok(
+                Map.of(
+                        "message",
+                        "Experience deleted successfully"
+                )
+        );
+    }
+
+    // ==========================================
+    // 7. COMMON EXPERIENCE VALIDATION
+    // ==========================================
+
+    private String validateExperience(
+            ExperienceRequest request) {
+
         boolean currentlyWorking =
                 Boolean.TRUE.equals(request.currentlyWorking());
 
         // End date is required for completed experience
         if (!currentlyWorking && request.endDate() == null) {
 
-            return ResponseEntity.badRequest().body(
-                    Map.of(
-                            "message",
-                            "End date is required"
-                    )
-            );
+            return "End date is required";
         }
 
         // Validate end date
@@ -206,26 +316,29 @@ public class ExperienceController {
 
             if (request.endDate().isBefore(request.startDate())) {
 
-                return ResponseEntity.badRequest().body(
-                        Map.of(
-                                "message",
-                                "End date cannot be before start date"
-                        )
-                );
+                return "End date cannot be before start date";
             }
 
             if (request.endDate().isAfter(LocalDate.now())) {
 
-                return ResponseEntity.badRequest().body(
-                        Map.of(
-                                "message",
-                                "End date cannot be in the future"
-                        )
-                );
+                return "End date cannot be in the future";
             }
         }
 
+        return null;
+    }
+
+    // ==========================================
+    // 8. CONVERT REQUEST DTO TO ENTITY
+    // ==========================================
+
+    private Experience mapToEntity(
+            ExperienceRequest request) {
+
         Experience experience = new Experience();
+
+        boolean currentlyWorking =
+                Boolean.TRUE.equals(request.currentlyWorking());
 
         // Basic Experience Details
         experience.setCompanyName(
@@ -290,62 +403,37 @@ public class ExperienceController {
         experience.setAchievements(
                 request.achievements());
 
-        Experience savedExperience =
-                experienceService.saveExperience(
-                        authentication.getName(),
-                        experience
-                );
-
-        return ResponseEntity.ok(
-                Map.of(
-                        "message",
-                        "Experience saved successfully",
-                        "experienceId",
-                        savedExperience.getId().toString()
-                )
-        );
+        return experience;
     }
 
     // ==========================================
-    // GET ALL EXPERIENCE RECORDS
+    // 9. CONVERT ENTITY TO RESPONSE DTO
     // ==========================================
 
-    @GetMapping("/experience")
-    public ResponseEntity<List<ExperienceResponse>> getExperience(
-            Authentication authentication) {
+    private ExperienceResponse mapToResponse(
+            Experience experience) {
 
-        List<Experience> experiences =
-                experienceService.getExperience(
-                        authentication.getName()
-                );
+        return new ExperienceResponse(
 
-        List<ExperienceResponse> response = experiences
-                .stream()
-                .map(experience -> new ExperienceResponse(
-
-                        experience.getId(),
-                        experience.getCompanyName(),
-                        experience.getJobTitle(),
-                        experience.getEmploymentType(),
-                        experience.getStartDate(),
-                        experience.getEndDate(),
-                        experience.getCurrentlyWorking(),
-                        experience.getRolePurpose(),
-                        List.copyOf(experience.getTasks()),
-                        experience.getTechnologiesUsed(),
-                        experience.getImplementationApproach(),
-                        experience.getIndividualContribution(),
-                        experience.getWorkResult(),
-                        experience.getLocation(),
-                        experience.getDomain(),
-                        experience.getDuration(),
-                        experience.getDescription(),
-                        experience.getResponsibilities(),
-                        experience.getAchievements()
-
-                ))
-                .toList();
-
-        return ResponseEntity.ok(response);
+                experience.getId(),
+                experience.getCompanyName(),
+                experience.getJobTitle(),
+                experience.getEmploymentType(),
+                experience.getStartDate(),
+                experience.getEndDate(),
+                experience.getCurrentlyWorking(),
+                experience.getRolePurpose(),
+                List.copyOf(experience.getTasks()),
+                experience.getTechnologiesUsed(),
+                experience.getImplementationApproach(),
+                experience.getIndividualContribution(),
+                experience.getWorkResult(),
+                experience.getLocation(),
+                experience.getDomain(),
+                experience.getDuration(),
+                experience.getDescription(),
+                experience.getResponsibilities(),
+                experience.getAchievements()
+        );
     }
 }

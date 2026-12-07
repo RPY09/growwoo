@@ -81,57 +81,21 @@ public class EducationController {
             String additionalAcademicHistory
     ) {}
 
-    // Save Education Details
+    // 1. Save Education Details
     @PostMapping("/education")
     public ResponseEntity<Map<String, String>> saveEducation(
             @Valid @RequestBody EducationRequest request,
             Authentication authentication) {
 
-        // Validate education dates
-        if (request.completionDate() != null
-                && request.completionDate()
-                .isBefore(request.startDate())) {
+        String validationError = validateEducation(request);
 
+        if (validationError != null) {
             return ResponseEntity.badRequest().body(
-                    Map.of("message",
-                            "Completion date cannot be before start date")
+                    Map.of("message", validationError)
             );
         }
 
-        // Validate grade type
-        if (request.grade() != null
-                && !request.grade().isBlank()
-                && (request.gradeType() == null
-                || request.gradeType().isBlank())) {
-
-            return ResponseEntity.badRequest().body(
-                    Map.of("message",
-                            "Grade type is required when grade is provided")
-            );
-        }
-
-        Education education = new Education();
-
-        education.setDegree(request.degree());
-        education.setSpecialization(request.specialization());
-        education.setInstitution(request.institution());
-        education.setUniversity(request.university());
-        education.setCurrentStatus(request.currentStatus());
-
-        education.setStartDate(request.startDate());
-        education.setCompletionDate(request.completionDate());
-
-        education.setGrade(request.grade());
-        education.setGradeType(request.gradeType());
-
-        education.setInstitutionAddress(
-                request.institutionAddress());
-
-        education.setGraduationYear(
-                request.graduationYear());
-
-        education.setAdditionalAcademicHistory(
-                request.additionalAcademicHistory());
+        Education education = mapToEntity(request);
 
         Education savedEducation = educationService.saveEducation(
                 authentication.getName(),
@@ -141,12 +105,13 @@ public class EducationController {
         return ResponseEntity.ok(
                 Map.of(
                         "message", "Education saved successfully",
-                        "educationId", savedEducation.getId().toString()
+                        "educationId",
+                        savedEducation.getId().toString()
                 )
         );
     }
 
-    // Retrieve All Education Details
+    // 2. Retrieve All Education Details
     @GetMapping("/education")
     public ResponseEntity<List<EducationResponse>> getEducation(
             Authentication authentication) {
@@ -157,23 +122,147 @@ public class EducationController {
 
         List<EducationResponse> response = educationList
                 .stream()
-                .map(education -> new EducationResponse(
-                        education.getId(),
-                        education.getDegree(),
-                        education.getSpecialization(),
-                        education.getInstitution(),
-                        education.getUniversity(),
-                        education.getCurrentStatus(),
-                        education.getStartDate(),
-                        education.getCompletionDate(),
-                        education.getGrade(),
-                        education.getGradeType(),
-                        education.getInstitutionAddress(),
-                        education.getGraduationYear(),
-                        education.getAdditionalAcademicHistory()
-                ))
+                .map(this::mapToResponse)
                 .toList();
 
         return ResponseEntity.ok(response);
+    }
+
+    // 3. Update Education Details
+    @PutMapping("/education/{educationId}")
+    public ResponseEntity<Map<String, String>> updateEducation(
+            @PathVariable("educationId") Long educationId,
+            @Valid @RequestBody EducationRequest request,
+            Authentication authentication) {
+
+        String validationError = validateEducation(request);
+
+        if (validationError != null) {
+            return ResponseEntity.badRequest().body(
+                    Map.of("message", validationError)
+            );
+        }
+
+        Education education = mapToEntity(request);
+
+        Education updatedEducation =
+                educationService.updateEducation(
+                        authentication.getName(),
+                        educationId,
+                        education
+                );
+
+        return ResponseEntity.ok(
+                Map.of(
+                        "message", "Education updated successfully",
+                        "educationId",
+                        updatedEducation.getId().toString()
+                )
+        );
+    }
+
+    // 4. Delete Education Details
+    @DeleteMapping("/education/{educationId}")
+    public ResponseEntity<Map<String, String>> deleteEducation(
+            @PathVariable("educationId") Long educationId,
+            Authentication authentication) {
+
+        educationService.deleteEducation(
+                authentication.getName(),
+                educationId
+        );
+
+        return ResponseEntity.ok(
+                Map.of(
+                        "message", "Education deleted successfully"
+                )
+        );
+    }
+
+    // 5. Common Education Validation
+    private String validateEducation(EducationRequest request) {
+
+        // Validate education dates
+        if (request.completionDate() != null
+                && request.completionDate()
+                .isBefore(request.startDate())) {
+
+            return "Completion date cannot be before start date";
+        }
+
+        // Validate grade type
+        if (request.grade() != null
+                && !request.grade().isBlank()
+                && (request.gradeType() == null
+                || request.gradeType().isBlank())) {
+
+            return "Grade type is required when grade is provided";
+        }
+
+        return null;
+    }
+
+    // 6. Convert Request DTO to Entity
+    private Education mapToEntity(EducationRequest request) {
+
+        Education education = new Education();
+
+        education.setDegree(request.degree());
+
+        education.setSpecialization(
+                request.specialization());
+
+        education.setInstitution(
+                request.institution());
+
+        education.setUniversity(
+                request.university());
+
+        education.setCurrentStatus(
+                request.currentStatus());
+
+        education.setStartDate(
+                request.startDate());
+
+        education.setCompletionDate(
+                request.completionDate());
+
+        education.setGrade(
+                request.grade());
+
+        education.setGradeType(
+                request.gradeType());
+
+        education.setInstitutionAddress(
+                request.institutionAddress());
+
+        education.setGraduationYear(
+                request.graduationYear());
+
+        education.setAdditionalAcademicHistory(
+                request.additionalAcademicHistory());
+
+        return education;
+    }
+
+    // 7. Convert Entity to Response DTO
+    private EducationResponse mapToResponse(
+            Education education) {
+
+        return new EducationResponse(
+                education.getId(),
+                education.getDegree(),
+                education.getSpecialization(),
+                education.getInstitution(),
+                education.getUniversity(),
+                education.getCurrentStatus(),
+                education.getStartDate(),
+                education.getCompletionDate(),
+                education.getGrade(),
+                education.getGradeType(),
+                education.getInstitutionAddress(),
+                education.getGraduationYear(),
+                education.getAdditionalAcademicHistory()
+        );
     }
 }
